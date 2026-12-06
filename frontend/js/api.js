@@ -5,10 +5,18 @@
 
 // Dynamically determine backend API URL
 const getApiBaseUrl = () => {
-  // If running from Live Server (5500) or file://, point to backend on 5000
-  if (window.location.protocol === 'file:' || window.location.port !== '5000') {
+  const { protocol, hostname, port } = window.location;
+
+  // Local file or VS Code Live Server (e.g. port 5500 / 3000) -> point to local Express API
+  if (protocol === 'file:') {
     return 'http://localhost:5000/api';
   }
+  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
+  if (isLocalHost && port && port !== '5000') {
+    return 'http://localhost:5000/api';
+  }
+
+  // On port 5000 locally OR any live production domain (Render, Railway, etc.) -> use same origin
   return '/api';
 };
 
